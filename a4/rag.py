@@ -1,3 +1,5 @@
+# Names: Kevin George, Sofia Larsson, Thémis Halka
+
 import sys
 import re
 import numpy as np
