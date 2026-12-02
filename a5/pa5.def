@@ -1,0 +1,25 @@
+Bootstrap: docker
+From: python:3.12-slim-trixie
+
+%post
+    set -e
+
+    python -m pip install --no-cache-dir \
+        torch==2.9.0 \
+        --index-url https://download.pytorch.org/whl/cu128
+
+    python -m pip install --no-cache-dir \
+        transformers==4.57.1 \
+        numpy==2.3.2 \
+        datasets==4.3.0 \
+        accelerate==1.11.0 \
+        tqdm==4.67.1 \
+        bert-score==0.3.13
+
+    python -m pip check
+
+%environment
+    export PYTHONNOUSERSITE=1
+
+%test
+    python -c "import torch, transformers, numpy, datasets, accelerate; from bert_score import BERTScorer; assert torch.version.cuda == '12.8', torch.version.cuda"

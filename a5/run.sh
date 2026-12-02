@@ -1,47 +1,23 @@
 #!/bin/bash
-#SBATCH --output=logs/fine_tuning_%j.out
-#SBATCH --error=logs/fine_tuning_%j.err
+#SBATCH --output=fine_tuning_%j.out
+#SBATCH --error=fine_tuning_%j.err
 #SBATCH --cpus-per-task=2
 #SBATCH --gres=gpu:L40s:1
 
-mkdir -p logs
-set -euo pipefail
+set -e
+IMAGE="${PA5_IMAGE:-../pa5.sif}"
 
-DATASET_DIR="/data/courses/2025_dat450_dit247/datasets/alpaca-cleaned"
-MODEL_PATH="/data/courses/2025_dat450_dit247/models/OLMo-2-0425-1B"
-OUTPUT_DIR="./outputs"
-NUM_EPOCHS=2
-SEED=101
-MAX_TRAIN_SAMPLES=2000
-MAX_TEST_SAMPLES=200
-MAX_LENGTH=512
-MAX_NEW_TOKENS=128
-DEVICE="cuda"
+# Fill in these settings from the handout before submitting this script.
+SEED=""
+MAX_TRAIN_SAMPLES=""
+MAX_TEST_SAMPLES=""
 
-TRAIN_ARGS=(
-  --dataset-dir "$DATASET_DIR"
-  --model-path "$MODEL_PATH"
-  --output-dir "$OUTPUT_DIR"
-  --num-epochs "$NUM_EPOCHS"
-  --seed "$SEED"
-  --max-train-samples "$MAX_TRAIN_SAMPLES"
-  --max-test-samples "$MAX_TEST_SAMPLES"
-  --max-length "$MAX_LENGTH"
-  --max-new-tokens "$MAX_NEW_TOKENS"
-  --device "$DEVICE"
-)
-
-source /data/courses/2025_dat450_dit247/venvs/dat450_venv/bin/activate
-which python3
-
-run_training() {
-  python3 main.py "${TRAIN_ARGS[@]}" "$@"
-}
-
-echo "Job started at: $(date)"
-echo "Running on node: $(hostname)"
-echo "Job ID: $SLURM_JOB_ID"
-echo "GPU: $CUDA_VISIBLE_DEVICES"
-
-run_training "$@"
+echo "Using Apptainer image: $IMAGE"
+# --nv gives the container the GPU. /data holds the course files.
+apptainer exec --nv --bind /data "$IMAGE" /usr/local/bin/python3 -E -s main.py \
+  --device cuda \
+  --seed "$SEED" \
+  --max-train-samples "$MAX_TRAIN_SAMPLES" \
+  --max-test-samples "$MAX_TEST_SAMPLES" \
+  "$@"
 echo "Job finished at: $(date)"

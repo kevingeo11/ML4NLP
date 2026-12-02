@@ -1,134 +1,70 @@
-import copy
-
 import torch
-
-# -----------------------------------------------------------------------------
-# STUDENT TODOs: Prompt + Tokenization utilities
-# -----------------------------------------------------------------------------
-# Fill in the functions below.
-#   * Turn raw Alpaca examples into prompts (`build_prompt`)
-#   * Convert prompt/answer pairs into causal-LM tensors (`tokenize_helper`)
-#   * Batch variable-length tensors safely during training (`create_data_collator`)
-#
-# Hints are provided inline. You can look at the instructor utilities for
-# reference after attempting the implementation on your own.
-# -----------------------------------------------------------------------------
 
 
 def build_prompt(example, prompt_no_input, prompt_with_input):
-    """
-    Build an Alpaca-style prompt and keep the gold output as 'answer'.
+    """Return {"prompt": formatted_template, "answer": example["output"]}.
 
-    Args:
-        example: Dict with keys like 'instruction', 'input', 'output'.
-        prompt_no_input: Template for instructions without extra context.
-        prompt_with_input: Template for instructions that provide an input.
-    Example:
-        >>> build_prompt(
-        ...     {"instruction": "Do X", "input": "Extra info", "output": "Result"},
-        ...     prompt_no_input="... {instruction} ...",
-        ...     prompt_with_input="... {instruction} ... {input} ...",
-        ... )
-        {"prompt": "... Do X ... Extra info ...", "answer": "Result"}
-    Returns:
-        Dict with the text prompt under "prompt" and the gold answer under "answer".
+    Choose the template according to whether input contains non-whitespace text.
+    Keep the answer separate; an empty output at inference still needs a prompt.
     """
     instruction = example["instruction"]
     inp = example.get("input", "") or ""
     output = example["output"]
 
-    # TODO[student]:
-    #   1. Read out instruction/input/output from the example (be robust to empty input).
-    #   2. Pick the correct template depending on whether "input" contains text.
-    #   3. Format the template and return {"prompt": prompt_text, "answer": output_text}.
+    # TODO[student]: Choose and format the template; return prompt and answer.
     raise NotImplementedError("Implement prompt construction for Alpaca examples.")
 
 
 def tokenize_helper(batch, tokenizer, max_length):
+    """Tokenize ONE prompt/answer example into unpadded SFT lists.
+
+    Return equally sized input_ids, attention_mask, and labels lists. Supervise
+    response tokens only. For an unusable example, return three empty lists.
+    Follow the EOS/truncation and boundary convention in assignment.md, Step 1.2.
     """
-    Tokenize prompt+answer pairs for causal LM fine-tuning.
-
-    Requirements:
-      * Concatenate prompt IDs with answer IDs (answer prefixed with a space).
-      * Truncate to `max_length`.
-      * Build labels that ignore prompt tokens (set them to -100) and supervise answer tokens.
-
-    Example:
-        >>> tokenize_helper(
-        ...     {"prompt": "Prompt", "answer": "Answer"},
-        ...     tokenizer=my_tokenizer,
-        ...     max_length=32,
-        ... )
-        {"input_ids": [...], "attention_mask": [...], "labels": [...]}
-
-    Returns:
-      dict(input_ids=list[int], attention_mask=list[int], labels=list[int])
-    """
-    # TODO[student]:
-    #   1. Tokenize the prompt (no special tokens) and the answer separately.
-    #   2. Concatenate, truncate, and create an attention mask of 1s.
-    #   3. Build labels using -100 for the prompt span and answer token IDs afterward.
-    #      (Hint: copy answer IDs so truncation does not mutate the tokenizer output.)
-    raise NotImplementedError("Implement tokenization + label masking for SFT.")
+    # TODO[student]: Tokenize, append EOS, truncate, and create response-only labels.
+    raise NotImplementedError(
+        "Implement tokenization, EOS, truncation, and response masking."
+    )
 
 
 def create_data_collator(tokenizer):
+    """Return a collator that dynamically right-pads a nonempty batch.
+
+    Padding values: input_ids=PAD, attention_mask=0, labels=-100. Return three
+    torch.long tensors of shape (batch_size, longest_length). See Step 1.3.
     """
-    Create a custom collate function for causal language modeling.
-
-    The collator should dynamically right-pad:
-      * input_ids with tokenizer.pad_token_id
-      * attention_mask with 0
-      * labels with -100
-    to the maximum sequence length within each batch.
-
-    Example:
-        >>> collate = create_data_collator(tokenizer)
-        >>> collate([{"input_ids": [1], "attention_mask": [1], "labels": [5]}])
-        {"input_ids": tensor(...), "attention_mask": tensor(...), "labels": tensor(...)}
-
-    """
-    # TODO[student]:
-    #   1. Inside `data_collator(batch)`, convert each list of ids into torch tensors.
-    #   2. Compute the max length in the batch.
-    #   3. Pad every tensor on the right to that length (use torch.full for padding values).
-    #   4. Stack the padded tensors into a batch dict and return it.
-    #
-    # Suggested structure:
-    #   def data_collator(batch):
-    #       ...
-    #       return {
-    #           "input_ids": ...,
-    #           "attention_mask": ...,
-    #           "labels": ...,
-    #       }
-    #   return data_collator
-
     def data_collator(batch):
-        input_ids_list = [torch.tensor(example["input_ids"], dtype=torch.long) for example in batch]
-        attention_masks_list = [torch.tensor(example["attention_mask"], dtype=torch.long) for example in batch]
-        labels_list = [torch.tensor(example["labels"], dtype=torch.long) for example in batch]
+        # Provided: convert the examples' lists into integer tensors.
+        input_ids_list = []
+        attention_masks_list = []
+        labels_list = []
+        for example in batch:
+            input_ids = torch.tensor(example["input_ids"], dtype=torch.long)
+            attention_mask = torch.tensor(example["attention_mask"], dtype=torch.long)
+            labels = torch.tensor(example["labels"], dtype=torch.long)
+            input_ids_list.append(input_ids)
+            attention_masks_list.append(attention_mask)
+            labels_list.append(labels)
 
-        # Find max length in this batch
-        max_len = "NotImplementedError"
+        # TODO[student]: Find this batch's longest input sequence; assign max_len.
+        raise NotImplementedError("Compute max_len for this batch.")
 
-        # Helper pad function: right-pad to max_len
         def pad_to_max(x_list, pad_value):
-            # ...
-            pass
+            """Right-pad the 1D tensors to max_len and stack them."""
+            # TODO[student]: Preserve real values; append padding and return a stack.
+            raise NotImplementedError("Implement right-padding and stacking.")
 
-        # Use tokenizer.pad_token_id for inputs, 0 for attention_mask, -100 for labels
-        pad_id = "NotImplementedError"
-
+        # Provided: use a different padding value for each field.
+        pad_id = tokenizer.pad_token_id
         batch_input_ids = pad_to_max(input_ids_list, pad_value=pad_id)
         batch_attention_mask = pad_to_max(attention_masks_list, pad_value=0)
         batch_labels = pad_to_max(labels_list, pad_value=-100)
 
-        batch = {
+        return {
             "input_ids": batch_input_ids,
             "attention_mask": batch_attention_mask,
             "labels": batch_labels,
         }
-        return batch
 
-    raise NotImplementedError("Implement the causal-LM data collator.")
+    return data_collator
