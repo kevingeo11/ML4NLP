@@ -25,11 +25,23 @@ class LoRA(nn.Module):
         # 1. Create bias-free A (in_features -> rank) and B (rank -> out_features).
         # 2. Match pretrained.weight device/dtype; initialize A ~ N(0, 0.01), B = 0.
         # 3. Store alpha / rank in self.scaling.
+
+        self.A = nn.Linear(self.pretrained.in_features, rank, bias=False).to(self.pretrained.weight.device, self.pretrained.weight.dtype)
+        self.A.weight.data.normal_(mean=0.0, std=0.01)
+
+        self.B = nn.Linear(rank, self.pretrained.out_features, bias=False).to(self.pretrained.weight.device, self.pretrained.weight.dtype)
+        self.B.weight.data.zero_()
+
+        self.scaling = self.alpha / self.rank
+
+        return self
         raise NotImplementedError("Initialize LoRA adapter weights (A, B) and scaling.")
 
     def forward(self, x):
         # TODO[student], section 4.2: combine the original projection and scaled update.
         # Use ordinary module operations; gradients must pass through frozen layers.
+
+        return self.pretrained(x) + self.scaling * self.B(self.A(x))
         raise NotImplementedError("Implement the LoRA forward pass.")
 
 
@@ -41,7 +53,16 @@ def extract_lora_targets(model):
     For OLMo-2-0425-1B, there are 32 targets (two in each of 16 blocks).
     """
     # TODO[student], section 4.3: select and return the original query/value layers.
+
+    target_layers = {}
+    for name, layer in model.self_attn.named_modules():
+        if (isinstance(layer, nn.Linear) and ("q_proj" in name or "v_proj" in name)):
+            target_layers[name] = layer
+
+    return target_layers
     raise NotImplementedError("Select and return the target Linear layers.")
+
+
 
 
 def apply_lora(model, rank=8, alpha=16):
@@ -54,6 +75,20 @@ def apply_lora(model, rank=8, alpha=16):
     # 2. Call extract_lora_targets(); reject an empty result.
     # 3. Wrap each selected layer with LoRA(layer, rank, alpha).
     # 4. Install the wrappers using replace_layers() and return the model.
+
+    model = model.require_grad_(False)
+
+    target_layers = extract_lora_targets(model)
+    if not target_layers:
+        raise ValueError("No target layers found for LoRA.")
+    
+    for target_name, target_layer in target_layers.items():
+        lora_layer = LoRA(target_layer, rank=rank, alpha=alpha)
+        target_layers[target_name] = lora_layer
+    
+    model = replace_layers(model, target_layers)
+    
+    return model
     raise NotImplementedError("Freeze the base model and apply LoRA adapters.")
 
 
