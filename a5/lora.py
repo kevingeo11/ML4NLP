@@ -34,15 +34,11 @@ class LoRA(nn.Module):
 
         self.scaling = self.alpha / self.rank
 
-        return self
-        raise NotImplementedError("Initialize LoRA adapter weights (A, B) and scaling.")
-
     def forward(self, x):
         # TODO[student], section 4.2: combine the original projection and scaled update.
         # Use ordinary module operations; gradients must pass through frozen layers.
 
         return self.pretrained(x) + self.scaling * self.B(self.A(x))
-        raise NotImplementedError("Implement the LoRA forward pass.")
 
 
 def extract_lora_targets(model):
@@ -55,12 +51,12 @@ def extract_lora_targets(model):
     # TODO[student], section 4.3: select and return the original query/value layers.
 
     target_layers = {}
-    for name, layer in model.self_attn.named_modules():
-        if (isinstance(layer, nn.Linear) and ("q_proj" in name or "v_proj" in name)):
+    for name, layer in model.named_modules():
+        if isinstance(layer, nn.Linear) and (
+            name.endswith("self_attn.q_proj") or name.endswith("self_attn.v_proj")
+        ):
             target_layers[name] = layer
-
     return target_layers
-    raise NotImplementedError("Select and return the target Linear layers.")
 
 
 
@@ -76,7 +72,7 @@ def apply_lora(model, rank=8, alpha=16):
     # 3. Wrap each selected layer with LoRA(layer, rank, alpha).
     # 4. Install the wrappers using replace_layers() and return the model.
 
-    model = model.require_grad_(False)
+    model = model.requires_grad_(False)
 
     target_layers = extract_lora_targets(model)
     if not target_layers:
@@ -89,7 +85,6 @@ def apply_lora(model, rank=8, alpha=16):
     model = replace_layers(model, target_layers)
     
     return model
-    raise NotImplementedError("Freeze the base model and apply LoRA adapters.")
 
 
 def replace_layers(model, named_layers):
