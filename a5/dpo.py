@@ -43,7 +43,36 @@ def build_preference_pairs(examples):
     #    and skip the example if fewer than two answers remain or all scores tie.
     # 4. Keep the example fields except candidates. Add chosen, rejected,
     #    chosen_score, and rejected_score, then return the list of pairs.
-    raise NotImplementedError("Build the preference dataset from the candidate answers.")
+
+    preference_pairs = []
+    for example in examples:
+        seen = set()
+        candidates = []
+        for candidate in example["candidates"]:
+            normalized = " ".join(candidate.split()).casefold() # normalize by collapsing whitespace and lowercasing.
+            if normalized and normalized not in seen: # keep non-blank candidates and skip duplicates.
+                seen.add(normalized)
+                candidates.append(candidate)
+        if len(candidates) < 2: # skip examples with fewer than two valid candidates
+            continue
+        scores = [answer_overlap(c, example["reference"]) for c in candidates]
+        max_score = max(scores)
+        min_score = min(scores)
+        if max_score == min_score: # skip examples where all scores tie
+            continue
+        chosen_idx = scores.index(max_score) # takes the first one if multiple
+        rejected_idx = scores.index(min_score) # takes the first one if multiple
+  
+        preference_pairs.append({
+            **{k: v for k, v in example.items() if k != "candidates"},
+            "chosen": candidates[chosen_idx],
+            "rejected": candidates[rejected_idx],
+            "chosen_score": max_score,
+            "rejected_score": min_score,
+        })
+    return preference_pairs
+
+
 
 
 def dpo_loss(chosen_logps, rejected_logps, ref_chosen_logps, ref_rejected_logps, beta):
@@ -52,8 +81,12 @@ def dpo_loss(chosen_logps, rejected_logps, ref_chosen_logps, ref_rejected_logps,
     # 1. Subtract rejected from chosen for each model to get two score gaps.
     # 2. Subtract the fixed reference gap from the current model's gap.
     # 3. Multiply by beta, apply the negative log-sigmoid, and average the batch.
-    raise NotImplementedError("Compute the DPO loss from the four answer scores.")
-
+    
+    model_gap = chosen_logps - rejected_logps
+    ref_gap = ref_chosen_logps - ref_rejected_logps
+    adjusted_gap = model_gap - ref_gap
+    loss = -F.logsigmoid(beta * adjusted_gap)
+    return loss.mean()
 
 def sample_preference_candidates(model, tokenizer, train_examples, max_samples, seed, **generation_kwargs):
     """Generate candidate answers on a seeded subset of training prompts."""
