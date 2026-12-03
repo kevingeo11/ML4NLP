@@ -11,8 +11,12 @@ def build_prompt(example, prompt_no_input, prompt_with_input):
     inp = example.get("input", "") or ""
     output = example["output"]
 
-    # TODO[student]: Choose and format the template; return prompt and answer.
-    raise NotImplementedError("Implement prompt construction for Alpaca examples.")
+    if inp.strip():
+        prompt = prompt_with_input.format(instruction=instruction, input=inp)
+    else:
+        prompt = prompt_no_input.format(instruction=instruction)
+
+    return {"prompt": prompt, "answer": output}
 
 
 def tokenize_helper(batch, tokenizer, max_length):
@@ -23,9 +27,25 @@ def tokenize_helper(batch, tokenizer, max_length):
     Follow the EOS/truncation and boundary convention in assignment.md, Step 1.2.
     """
     # TODO[student]: Tokenize, append EOS, truncate, and create response-only labels.
-    raise NotImplementedError(
-        "Implement tokenization, EOS, truncation, and response masking."
-    )
+    prompt_ids = tokenizer(batch["prompt"], add_special_tokens=False)["input_ids"]
+    answer_ids = tokenizer(" " + batch["answer"], add_special_tokens=False)["input_ids"]
+    answer_ids = answer_ids + [tokenizer.eos_token_id]
+
+    # The prompt must fit with room for at least one answer token.
+    if len(prompt_ids) >= max_length:
+        return {"input_ids": [], "attention_mask": [], "labels": []}
+
+    answer_ids = answer_ids[: max_length - len(prompt_ids)]
+
+    input_ids = prompt_ids + answer_ids
+    attention_mask = [1] * len(input_ids)
+    labels = [-100] * len(prompt_ids) + answer_ids
+
+    return {
+        "input_ids": input_ids,
+        "attention_mask": attention_mask,
+        "labels": labels,
+    }
 
 
 def create_data_collator(tokenizer):
@@ -48,12 +68,17 @@ def create_data_collator(tokenizer):
             labels_list.append(labels)
 
         # TODO[student]: Find this batch's longest input sequence; assign max_len.
-        raise NotImplementedError("Compute max_len for this batch.")
+        max_len = max(len(x) for x in input_ids_list)
 
         def pad_to_max(x_list, pad_value):
             """Right-pad the 1D tensors to max_len and stack them."""
             # TODO[student]: Preserve real values; append padding and return a stack.
-            raise NotImplementedError("Implement right-padding and stacking.")
+            padded = []
+            for x in x_list:
+                pad_len = max_len - len(x)
+                padding = torch.full((pad_len,), pad_value, dtype=torch.long)
+                padded.append(torch.cat([x, padding]))
+            return torch.stack(padded)
 
         # Provided: use a different padding value for each field.
         pad_id = tokenizer.pad_token_id
