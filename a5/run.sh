@@ -5,7 +5,7 @@
 #SBATCH --gres=gpu:L40s:1
 
 set -e
-IMAGE="${PA5_IMAGE:-../pa5.sif}"
+IMAGE="${PA5_IMAGE:-pa5.sif}"
 
 # Fill in these settings from the handout before submitting this script.
 SEED=""
