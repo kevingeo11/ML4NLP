@@ -8,9 +8,9 @@ set -e
 IMAGE="${PA5_IMAGE:-pa5.sif}"
 
 # Fill in these settings from the handout before submitting this script.
-SEED=""
-MAX_TRAIN_SAMPLES=""
-MAX_TEST_SAMPLES=""
+SEED="101"
+MAX_TRAIN_SAMPLES="2000"
+MAX_TEST_SAMPLES="200"
 
 echo "Using Apptainer image: $IMAGE"
 # --nv gives the container the GPU. /data holds the course files.

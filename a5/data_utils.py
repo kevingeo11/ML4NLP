@@ -1,3 +1,5 @@
+## Kevin George, Thémis Halka, Sofia Larsson
+
 import torch
 
 

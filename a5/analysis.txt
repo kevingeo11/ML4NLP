@@ -1,0 +1,35 @@
+Kevin George, Thémis Halka, Sofia Larsson
+
+
+Results
+Model | Held-out loss | Mean BERTScore F1 | Short-answer checks / 6 | Manual score / 12
+Pretrained | 1.3779 | 0.8598 | 3 | 3
+Baseline SFT | 1.7796 | 0.8768 | 0 | 3
+LoRA-8 SFT | 1.1584 | 0.8848 | 0 | 7
+LoRA-8 SFT + DPO | 1.3008 | 0.8710 | 0 | 8
+
+
+"example": 7,
+"model": "lora_sft",
+"instruction": "Summarize this announcement in one sentence.",
+"input": "Because heavy rain is forecast for Tuesday, the science fair has moved to Thursday. It will be in the library at 3 pm. Entry is free.",
+"prediction": "The science fair has been moved to Thursday due to heavy rain forecast for Tuesday. Entry is free.",
+"expected": null,
+"rubric": "One sentence; preserves Thursday, 3 pm, library, free entry, and the rain-related move; adds no false facts.",
+"automatic_correct": null,
+"manual_score": 0
+
+"example": 7,
+"model": "lora_dpo",
+"instruction": "Summarize this announcement in one sentence.",
+"input": "Because heavy rain is forecast for Tuesday, the science fair has moved to Thursday. It will be in the library at 3 pm. Entry is free.",
+"prediction": "The science fair has been moved to Thursday due to heavy rain forecast for Tuesday. Entry is free at the library at 3 pm.",
+"expected": null,
+"rubric": "One sentence; preserves Thursday, 3 pm, library, free entry, and the rain-related move; adds no false facts.",
+"automatic_correct": null,
+"manual_score": 1
+
+
+In the SFT + LoRA model, we scored the answer to zero because it did not follow the format (one sentence answer), and it leaves out some fact: the time (3pm) and the place (library). 
+The LoRA + DPO model does not follow the format instruction, but it contains all the factual information, hence we scored it to one. 
+The LoRA SFT model has a higher mean BERTScore F1 than the DPO model (and the highest overall). The BERT F1 score reflects the similarity between words present in both answers. So it still gives a high score if some facts are wrong as long as there is sufficent overlap in words. 

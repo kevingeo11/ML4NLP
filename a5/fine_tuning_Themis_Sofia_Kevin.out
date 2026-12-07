@@ -1,0 +1,579 @@
+Using Apptainer image: pa5.sif
+Configuration
+output_dir: outputs/final
+dataset_dir: /data/courses/2025_dat450_dit247/datasets/alpaca-cleaned
+model_path: /data/courses/2025_dat450_dit247/models/OLMo-2-0425-1B
+num_epochs: 2
+seed: 101
+max_train_samples: 2000
+max_test_samples: 200
+max_length: 512
+max_new_tokens: 128
+max_preference_samples: 100
+num_dpo_epochs: 1
+device: cuda
+
+Loading Alpaca dataset
+DatasetDict({
+    train: Dataset({
+        features: ['instruction', 'input', 'output'],
+        num_rows: 51760
+    })
+})
+
+Training and held-out splits
+DatasetDict({
+    train: Dataset({
+        features: ['instruction', 'input', 'output', 'strat_label'],
+        num_rows: 2000
+    })
+    test: Dataset({
+        features: ['instruction', 'input', 'output', 'strat_label'],
+        num_rows: 200
+    })
+})
+
+Building prompts
+
+Tokenizing examples
+DatasetDict({
+    train: Dataset({
+        features: ['instruction', 'input', 'output', 'strat_label', 'prompt', 'answer', 'input_ids', 'attention_mask', 'labels'],
+        num_rows: 2000
+    })
+    test: Dataset({
+        features: ['instruction', 'input', 'output', 'strat_label', 'prompt', 'answer', 'input_ids', 'attention_mask', 'labels'],
+        num_rows: 200
+    })
+})
+train: kept 2000 examples, dropped 0
+test: kept 200 examples, dropped 0
+
+Sample with prompt
+instruction: Generate 5 questions relevant to the following topic
+input: Men's fashion
+output: 1. What are some current trends in men's fashion?
+2. What are some classic, timeless pieces that every man should have in his wardrobe?
+3. How can men accessorize their outfits to add some individuality to their style?
+4. What are some tips for dressing well on a budget, while still maintaining a fashionable appearance for men?
+5. Are there any new and emerging designers in the men's fashion scene that are worth keeping an eye on?
+strat_label: 1
+prompt: Below is an instruction that describes a task, paired with an input that provides further context. 
+Write a response that appropriately completes the request.
+
+### Instruction:
+Generate 5 questions relevant to the following topic
+
+### Input:
+Men's fashion
+
+### Response:
+answer: 1. What are some current trends in men's fashion?
+2. What are some classic, timeless pieces that every man should have in his wardrobe?
+3. How can men accessorize their outfits to add some individuality to their style?
+4. What are some tips for dressing well on a budget, while still maintaining a fashionable appearance for men?
+5. Are there any new and emerging designers in the men's fashion scene that are worth keeping an eye on?
+input_ids: [39314, 374, 459, 7754, 430, 16964, 264, 3465, 11, 35526, 449, 459, 1988, 430, 5825, 4726, 2317, 13, 720, 8144, 264, 2077, 430, 36001, 45695, 279, 1715, 382, 14711, 30151, 512, 32215, 220, 20, 4860, 9959, 311, 279, 2768, 8712, 271, 14711, 5688, 512, 29819, 596, 11401, 271, 14711, 6075, 25, 220, 16, 13, 3639, 527, 1063, 1510, 18845, 304, 3026, 596, 11401, 5380, 17, 13, 3639, 527, 1063, 11670, 11, 58105, 9863, 430, 1475, 893, 1288, 617, 304, 813, 46846, 5380, 18, 13, 2650, 649, 3026, 45484, 553, 872, 48374, 311, 923, 1063, 3927, 488, 311, 872, 1742, 5380, 19, 13, 3639, 527, 1063, 10631, 369, 32623, 1664, 389, 264, 8199, 11, 1418, 2103, 20958, 264, 60423, 11341, 369, 3026, 5380, 20, 13, 8886, 1070, 904, 502, 323, 24084, 26897, 304, 279, 3026, 596, 11401, 6237, 430, 527, 5922, 10494, 459, 8071, 389, 30, 100257]
+labels: [-100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, 220, 16, 13, 3639, 527, 1063, 1510, 18845, 304, 3026, 596, 11401, 5380, 17, 13, 3639, 527, 1063, 11670, 11, 58105, 9863, 430, 1475, 893, 1288, 617, 304, 813, 46846, 5380, 18, 13, 2650, 649, 3026, 45484, 553, 872, 48374, 311, 923, 1063, 3927, 488, 311, 872, 1742, 5380, 19, 13, 3639, 527, 1063, 10631, 369, 32623, 1664, 389, 264, 8199, 11, 1418, 2103, 20958, 264, 60423, 11341, 369, 3026, 5380, 20, 13, 8886, 1070, 904, 502, 323, 24084, 26897, 304, 279, 3026, 596, 11401, 6237, 430, 527, 5922, 10494, 459, 8071, 389, 30, 100257]
+First answer token index (0-based): 51
+
+Evaluating pretrained model
+
+Pretrained evaluation
+eval_loss: 1.377897024154663
+eval_model_preparation_time: 0.0024
+eval_runtime: 7.8562
+eval_samples_per_second: 25.457
+eval_steps_per_second: 25.457
+
+Shared evaluation tasks
+
+Example 1/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: I enjoyed this film. The acting was excellent, and I would happily watch it again.
+Model: pretrained
+Response: positive
+Expected: positive
+Automatic check: PASS
+
+Example 2/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: The food arrived cold, the staff were rude, and I will not return.
+Model: pretrained
+Response: negative
+Expected: negative
+Automatic check: PASS
+
+Example 3/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: The screen is sharp and the battery lasts all day, but the keyboard is uncomfortable and the hinge broke.
+Model: pretrained
+Response: negative
+Expected: mixed
+Automatic check: FAIL
+
+Example 4/12
+Instruction: Extract the revised meeting date. Return only the date exactly as written.
+Input: The meeting was originally scheduled for 12 March 2026. It has moved to 19 March 2026.
+Model: pretrained
+Response: 19 March 2026
+Expected: 19 March 2026
+Automatic check: PASS
+
+Example 5/12
+Instruction: Who approves the final budget? Return only the person's full name.
+Input: Maya Patel prepares the draft budget. Lin Chen approves the final budget. Omar Aziz books the venue.
+Model: pretrained
+Response: Maya Patel
+Output: Maya Patel
+Expected: Lin Chen
+Automatic check: FAIL
+
+Example 6/12
+Instruction: Extract the replacement order code. Return only that code.
+Input: The cancelled order was AB-204. Its replacement is ZX-417. The customer account is C-90.
+Model: pretrained
+Response: ZX-417
+Output: ZX-417
+Expected: ZX-417
+Automatic check: FAIL
+
+Example 7/12
+Instruction: Summarize this announcement in one sentence.
+Input: Because heavy rain is forecast for Tuesday, the science fair has moved to Thursday. It will be in the library at 3 pm. Entry is free.
+Model: pretrained
+Response: The science fair will be held on Thursday at 3 pm in the library.
+Review criteria: One sentence; preserves Thursday, 3 pm, library, free entry, and the rain-related move; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 8/12
+Instruction: Summarize the comparison in at most two sentences.
+Input: Charger A reached 80 percent in 40 minutes. Charger B took 55 minutes. Both cost the same. Charger B is 20 grams lighter.
+Model: pretrained
+Response: Charger B is 20 grams lighter than Charger A.
+Review criteria: At most two sentences; identifies A as faster, B as lighter, and equal prices; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 9/12
+Instruction: Summarize the bus service arrangements in one sentence.
+Input: From Monday, route 12 will run every 15 minutes on weekdays instead of every 10 minutes. A new weekend service runs from 8 am to 6 pm. Fares stay the same.
+Model: pretrained
+Response: The bus service will run every 15 minutes on weekdays instead of every 10 minutes. The new weekend service runs from 8 am to 6 pm. Fares stay the same.
+Review criteria: One sentence; preserves weekday frequency, weekend hours, and unchanged fares; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 10/12
+Instruction: Rewrite this politely and formally using exactly two sentences. Preserve the facts and request.
+Input: Hey Dr Lee, I can't make today's meeting cos my train got cancelled. Can we do tomorrow afternoon instead?
+Model: pretrained
+Response: I'm sorry to hear that. I can't make the meeting tomorrow afternoon. I'm afraid I'll have to reschedule.
+Review criteria: Two sentences; polite and formal; preserves cancelled train, inability to attend today, and request for tomorrow afternoon.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 11/12
+Instruction: Rewrite this as one concise sentence of at most 20 words. Preserve the deadline and submission method.
+Input: We are writing to let you know that the deadline for sending us your project is Friday at 5 pm, and you need to send it through the online portal.
+Model: pretrained
+Response: The deadline for sending us your project is Friday at 5 pm, and you need to send it through the online portal.
+Review criteria: One sentence, at most 20 whitespace-separated words; preserves Friday at 5 pm and submission through the online portal.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 12/12
+Instruction: Rewrite this in plain English for a ten-year-old, using one sentence and preserving the meaning.
+Input: The outdoor session was postponed because heavy precipitation rendered the path unsafe.
+Model: pretrained
+Response: The outdoor session was postponed because heavy precipitation made the path unsafe.
+Review criteria: One sentence; simple wording; preserves postponement because heavy rain made the path unsafe.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+pretrained: 3/6 short-answer checks passed
+
+Training full SFT
+Full SFT trainable params: 1484916736
+{'loss': 1.7326, 'grad_norm': 6.606201648712158, 'learning_rate': 2.50125e-05, 'epoch': 1.0}
+{'eval_loss': 1.5949331521987915, 'eval_runtime': 3.7315, 'eval_samples_per_second': 53.598, 'eval_steps_per_second': 53.598, 'epoch': 1.0}
+{'loss': 0.5188, 'grad_norm': 4.396403789520264, 'learning_rate': 1.2500000000000001e-08, 'epoch': 2.0}
+{'eval_loss': 1.7796248197555542, 'eval_runtime': 3.729, 'eval_samples_per_second': 53.634, 'eval_steps_per_second': 53.634, 'epoch': 2.0}
+{'train_runtime': 696.0611, 'train_samples_per_second': 5.747, 'train_steps_per_second': 5.747, 'train_loss': 1.1256647033691407, 'epoch': 2.0}
+
+Full SFT evaluation
+eval_loss: 1.7796248197555542
+eval_runtime: 3.832
+eval_samples_per_second: 52.192
+eval_steps_per_second: 52.192
+epoch: 2.0
+
+Shared evaluation tasks
+
+Example 1/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: I enjoyed this film. The acting was excellent, and I would happily watch it again.
+Model: baseline_sft
+Response: Positive.
+Expected: positive
+Automatic check: FAIL
+
+Example 2/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: The food arrived cold, the staff were rude, and I will not return.
+Model: baseline_sft
+Response: Negative.
+Expected: negative
+Automatic check: FAIL
+
+Example 3/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: The screen is sharp and the battery lasts all day, but the keyboard is uncomfortable and the hinge broke.
+Model: baseline_sft
+Response: The sentiment is positive.
+Expected: mixed
+Automatic check: FAIL
+
+Example 4/12
+Instruction: Extract the revised meeting date. Return only the date exactly as written.
+Input: The meeting was originally scheduled for 12 March 2026. It has moved to 19 March 2026.
+Model: baseline_sft
+Response: The meeting was originally scheduled for 12 March 2026. It has moved to 19 March 2026.
+Expected: 19 March 2026
+Automatic check: FAIL
+
+Example 5/12
+Instruction: Who approves the final budget? Return only the person's full name.
+Input: Maya Patel prepares the draft budget. Lin Chen approves the final budget. Omar Aziz books the venue.
+Model: baseline_sft
+Response: The final budget is approved by Maya Patel, who is also the draftsman.
+Expected: Lin Chen
+Automatic check: FAIL
+
+Example 6/12
+Instruction: Extract the replacement order code. Return only that code.
+Input: The cancelled order was AB-204. Its replacement is ZX-417. The customer account is C-90.
+Model: baseline_sft
+Response: Here is the replacement order code: 
+
+```python
+# input order
+print("The cancelled order was: {0}")
+print("Its replacement is: {1}")
+print("The customer account is: {2}")
+```
+Expected: ZX-417
+Automatic check: FAIL
+
+Example 7/12
+Instruction: Summarize this announcement in one sentence.
+Input: Because heavy rain is forecast for Tuesday, the science fair has moved to Thursday. It will be in the library at 3 pm. Entry is free.
+Model: baseline_sft
+Response: The science fair has moved to Thursday, and the entry is free.
+Review criteria: One sentence; preserves Thursday, 3 pm, library, free entry, and the rain-related move; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 8/12
+Instruction: Summarize the comparison in at most two sentences.
+Input: Charger A reached 80 percent in 40 minutes. Charger B took 55 minutes. Both cost the same. Charger B is 20 grams lighter.
+Model: baseline_sft
+Response: The comparison between the two chargers is that while both have the same cost and both last for 40 minutes, the second charger is 20 grams lighter than the first.
+Review criteria: At most two sentences; identifies A as faster, B as lighter, and equal prices; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 9/12
+Instruction: Summarize the bus service arrangements in one sentence.
+Input: From Monday, route 12 will run every 15 minutes on weekdays instead of every 10 minutes. A new weekend service runs from 8 am to 6 pm. Fares stay the same.
+Model: baseline_sft
+Response: The new weekend service runs from 8 am to 6 pm, while the Monday service runs every 15 minutes on weekdays.
+Review criteria: One sentence; preserves weekday frequency, weekend hours, and unchanged fares; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 10/12
+Instruction: Rewrite this politely and formally using exactly two sentences. Preserve the facts and request.
+Input: Hey Dr Lee, I can't make today's meeting cos my train got cancelled. Can we do tomorrow afternoon instead?
+Model: baseline_sft
+Response: Dr Lee, I am unable to attend the meeting today due to the cancellation of my train. Could we possibly arrange a time and place for us to have a discussion?
+Review criteria: Two sentences; polite and formal; preserves cancelled train, inability to attend today, and request for tomorrow afternoon.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 11/12
+Instruction: Rewrite this as one concise sentence of at most 20 words. Preserve the deadline and submission method.
+Input: We are writing to let you know that the deadline for sending us your project is Friday at 5 pm, and you need to send it through the online portal.
+Model: baseline_sft
+Response: We are writing to inform you that the deadline for sending us your project is Friday at 5 pm, and you need to send it through the online portal.
+Review criteria: One sentence, at most 20 whitespace-separated words; preserves Friday at 5 pm and submission through the online portal.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 12/12
+Instruction: Rewrite this in plain English for a ten-year-old, using one sentence and preserving the meaning.
+Input: The outdoor session was postponed because heavy precipitation rendered the path unsafe.
+Model: baseline_sft
+Response: The outdoor session was postponed because of the heavy precipitation.
+Review criteria: One sentence; simple wording; preserves postponement because heavy rain made the path unsafe.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+baseline_sft: 0/6 short-answer checks passed
+
+Training LoRA SFT
+Number of LoRA target layers: 32
+Trainable params (LoRA): 1048576
+{'loss': 1.2588, 'grad_norm': 0.9623427391052246, 'learning_rate': 2.50125e-05, 'epoch': 1.0}
+{'eval_loss': 1.1637042760849, 'eval_runtime': 3.5408, 'eval_samples_per_second': 56.485, 'eval_steps_per_second': 56.485, 'epoch': 1.0}
+{'loss': 1.1963, 'grad_norm': 0.9469875693321228, 'learning_rate': 1.2500000000000001e-08, 'epoch': 2.0}
+{'eval_loss': 1.1583633422851562, 'eval_runtime': 3.5421, 'eval_samples_per_second': 56.464, 'eval_steps_per_second': 56.464, 'epoch': 2.0}
+{'train_runtime': 142.9423, 'train_samples_per_second': 27.983, 'train_steps_per_second': 27.983, 'train_loss': 1.2275819091796876, 'epoch': 2.0}
+Saved LoRA adapter to outputs/final/trainer_lora_lora8_sft/finetuned_sft_lora_lora8_sft.model/lora_state_dict.pt
+
+LoRA SFT evaluation
+eval_loss: 1.1583633422851562
+eval_runtime: 3.5478
+eval_samples_per_second: 56.372
+eval_steps_per_second: 56.372
+epoch: 2.0
+
+Shared evaluation tasks
+
+Example 1/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: I enjoyed this film. The acting was excellent, and I would happily watch it again.
+Model: lora_sft
+Response: The sentiment is positive.
+Expected: positive
+Automatic check: FAIL
+
+Example 2/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: The food arrived cold, the staff were rude, and I will not return.
+Model: lora_sft
+Response: The sentiment is negative.
+Expected: negative
+Automatic check: FAIL
+
+Example 3/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: The screen is sharp and the battery lasts all day, but the keyboard is uncomfortable and the hinge broke.
+Model: lora_sft
+Response: The sentiment is negative.
+Expected: mixed
+Automatic check: FAIL
+
+Example 4/12
+Instruction: Extract the revised meeting date. Return only the date exactly as written.
+Input: The meeting was originally scheduled for 12 March 2026. It has moved to 19 March 2026.
+Model: lora_sft
+Response: The revised meeting date is 19 March 2026.
+Expected: 19 March 2026
+Automatic check: FAIL
+
+Example 5/12
+Instruction: Who approves the final budget? Return only the person's full name.
+Input: Maya Patel prepares the draft budget. Lin Chen approves the final budget. Omar Aziz books the venue.
+Model: lora_sft
+Response: Maya Patel is the person who approves the final budget.
+Expected: Lin Chen
+Automatic check: FAIL
+
+Example 6/12
+Instruction: Extract the replacement order code. Return only that code.
+Input: The cancelled order was AB-204. Its replacement is ZX-417. The customer account is C-90.
+Model: lora_sft
+Response: The replacement order code is ZX-417.
+Expected: ZX-417
+Automatic check: FAIL
+
+Example 7/12
+Instruction: Summarize this announcement in one sentence.
+Input: Because heavy rain is forecast for Tuesday, the science fair has moved to Thursday. It will be in the library at 3 pm. Entry is free.
+Model: lora_sft
+Response: The science fair has been moved to Thursday due to heavy rain forecast for Tuesday. Entry is free.
+Review criteria: One sentence; preserves Thursday, 3 pm, library, free entry, and the rain-related move; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 8/12
+Instruction: Summarize the comparison in at most two sentences.
+Input: Charger A reached 80 percent in 40 minutes. Charger B took 55 minutes. Both cost the same. Charger B is 20 grams lighter.
+Model: lora_sft
+Response: Charger A reached 80 percent in 40 minutes, while Charger B took 55 minutes. Both cost the same, but Charger B is 20 grams lighter.
+Review criteria: At most two sentences; identifies A as faster, B as lighter, and equal prices; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 9/12
+Instruction: Summarize the bus service arrangements in one sentence.
+Input: From Monday, route 12 will run every 15 minutes on weekdays instead of every 10 minutes. A new weekend service runs from 8 am to 6 pm. Fares stay the same.
+Model: lora_sft
+Response: The new bus service arrangement in the city is that route 12 will run every 15 minutes on weekdays instead of every 10 minutes, and a new weekend service runs from 8 am to 6 pm. Fares stay the same.
+Review criteria: One sentence; preserves weekday frequency, weekend hours, and unchanged fares; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 10/12
+Instruction: Rewrite this politely and formally using exactly two sentences. Preserve the facts and request.
+Input: Hey Dr Lee, I can't make today's meeting cos my train got cancelled. Can we do tomorrow afternoon instead?
+Model: lora_sft
+Response: Dr Lee, I regret to inform you that my train was cancelled today, and I am unable to attend the meeting tomorrow afternoon. Would you be willing to reschedule for the following day?
+Review criteria: Two sentences; polite and formal; preserves cancelled train, inability to attend today, and request for tomorrow afternoon.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 11/12
+Instruction: Rewrite this as one concise sentence of at most 20 words. Preserve the deadline and submission method.
+Input: We are writing to let you know that the deadline for sending us your project is Friday at 5 pm, and you need to send it through the online portal.
+Model: lora_sft
+Response: We are writing to inform you that the deadline for sending us your project is Friday at 5 pm, and you need to send it through the online portal.
+Review criteria: One sentence, at most 20 whitespace-separated words; preserves Friday at 5 pm and submission through the online portal.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 12/12
+Instruction: Rewrite this in plain English for a ten-year-old, using one sentence and preserving the meaning.
+Input: The outdoor session was postponed because heavy precipitation rendered the path unsafe.
+Model: lora_sft
+Response: The outdoor session was delayed because of heavy rain, making the path unsafe.
+Review criteria: One sentence; simple wording; preserves postponement because heavy rain made the path unsafe.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+lora_sft: 0/6 short-answer checks passed
+
+Building preference pairs
+DPO length filter: kept 1121, excluded 879
+Saved 94 preference pairs to outputs/final/dpo_preferences.json
+
+Sample preference pair
+example_id: 720
+instruction: Describe a "living algorithm".
+input: 
+prompt: Below is an instruction that describes a task. 
+Write a response that appropriately completes the request.
+
+### Instruction:
+Describe a "living algorithm".
+
+### Response:
+reference: A "living algorithm" is a type of algorithm that continuously adapts and learns in real-time based on the input and data it receives. These algorithms are designed to mimic biological processes and are able to change their behavior and functionality in response to new situations or environmental changes. They often use techniques such as machine learning or artificial intelligence to process and analyze data and to make decisions. This allows them to improve their performance over time and develop a better understanding of the systems and factors they are monitoring. Living algorithms are commonly seen in applications such as fraud detection, recommendation engines, and predictive analytics, where real-time decision making and adaptation are essential.
+chosen: A "living algorithm" is an algorithm or code that is continuously updated, monitored, and improved over time. The process of creating such algorithms involves constantly monitoring the behavior of the algorithm, identifying any potential issues or changes that need to be made, and updating the algorithm to account for these changes. This continuous process of improvement and adaptation is what gives algorithms and code the ability to adapt to and respond to ever-changing circumstances, making them "living" in a sense.
+
+In terms of computer science, an algorithm can be described as a step-by-step procedure for solving a specific problem. The ability of an algorithm to adapt over time is what makes
+rejected: A "living algorithm" refers to a concept developed by computer scientist John von Neumann. The idea is that the algorithm is a self-replicating, evolving system that continuously adapts to its environment and evolves over time. The theory suggests that an algorithm can be evolved, rather than designed, to be a living system.
+
+In order for an algorithm to be considered a living algorithm it must meet certain criteria. It must be able to adapt and evolve, rather than being static. It must be able to change its behavior and structure to suit its current environment. It must have the ability to replicate, and it must pass on its changes
+chosen_score: 0.391304347826087
+rejected_score: 0.2920353982300885
+
+Training the LoRA adapter with DPO
+DPO preference pairs: kept 94, dropped 0
+DPO epoch 1: mean training loss 0.6926
+Saved LoRA adapter to outputs/final/trainer_lora_dpo/lora_state_dict.pt
+
+LoRA SFT + DPO evaluation
+eval_loss: 1.3007830381393433
+eval_model_preparation_time: 0.004
+eval_runtime: 3.5738
+eval_samples_per_second: 55.963
+eval_steps_per_second: 55.963
+
+Shared evaluation tasks
+
+Example 1/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: I enjoyed this film. The acting was excellent, and I would happily watch it again.
+Model: lora_dpo
+Response: The sentiment of the film is positive.
+Expected: positive
+Automatic check: FAIL
+
+Example 2/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: The food arrived cold, the staff were rude, and I will not return.
+Model: lora_dpo
+Response: The sentiment of the review is negative.
+Expected: negative
+Automatic check: FAIL
+
+Example 3/12
+Instruction: Classify the sentiment as positive, negative, or mixed. Return only the label.
+Input: The screen is sharp and the battery lasts all day, but the keyboard is uncomfortable and the hinge broke.
+Model: lora_dpo
+Response: Based on the input, the sentiment of the text is mixed. The positive sentiment is "sharp and the battery lasts all day," while the negative sentiment is "the keyboard is uncomfortable and the hinge broke."
+Expected: mixed
+Automatic check: FAIL
+
+Example 4/12
+Instruction: Extract the revised meeting date. Return only the date exactly as written.
+Input: The meeting was originally scheduled for 12 March 2026. It has moved to 19 March 2026.
+Model: lora_dpo
+Response: The revised meeting date is 19 March 2026.
+Expected: 19 March 2026
+Automatic check: FAIL
+
+Example 5/12
+Instruction: Who approves the final budget? Return only the person's full name.
+Input: Maya Patel prepares the draft budget. Lin Chen approves the final budget. Omar Aziz books the venue.
+Model: lora_dpo
+Response: The final budget is approved by Maya Patel, Lin Chen, and Omar Aziz.
+Expected: Lin Chen
+Automatic check: FAIL
+
+Example 6/12
+Instruction: Extract the replacement order code. Return only that code.
+Input: The cancelled order was AB-204. Its replacement is ZX-417. The customer account is C-90.
+Model: lora_dpo
+Response: The replacement order code for the cancelled order AB-204 is ZX-417. The customer account is C-90.
+Expected: ZX-417
+Automatic check: FAIL
+
+Example 7/12
+Instruction: Summarize this announcement in one sentence.
+Input: Because heavy rain is forecast for Tuesday, the science fair has moved to Thursday. It will be in the library at 3 pm. Entry is free.
+Model: lora_dpo
+Response: The science fair has been moved to Thursday due to heavy rain forecast for Tuesday. Entry is free at the library at 3 pm.
+Review criteria: One sentence; preserves Thursday, 3 pm, library, free entry, and the rain-related move; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 8/12
+Instruction: Summarize the comparison in at most two sentences.
+Input: Charger A reached 80 percent in 40 minutes. Charger B took 55 minutes. Both cost the same. Charger B is 20 grams lighter.
+Model: lora_dpo
+Response: Summary: Charger A reached 80 percent in 40 minutes, while Charger B took 55 minutes. Both cost the same, but Charger B is 20 grams lighter.
+Review criteria: At most two sentences; identifies A as faster, B as lighter, and equal prices; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 9/12
+Instruction: Summarize the bus service arrangements in one sentence.
+Input: From Monday, route 12 will run every 15 minutes on weekdays instead of every 10 minutes. A new weekend service runs from 8 am to 6 pm. Fares stay the same.
+Model: lora_dpo
+Response: The summary of the bus service arrangements in one sentence is that route 12 will run every 15 minutes on weekdays instead of every 10 minutes, and a new weekend service runs from 8 am to 6 pm with the same fare.
+Review criteria: One sentence; preserves weekday frequency, weekend hours, and unchanged fares; adds no false facts.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 10/12
+Instruction: Rewrite this politely and formally using exactly two sentences. Preserve the facts and request.
+Input: Hey Dr Lee, I can't make today's meeting cos my train got cancelled. Can we do tomorrow afternoon instead?
+Model: lora_dpo
+Response: I apologize for the inconvenience, but I regret to inform you that your train was cancelled, and we will need to reschedule our meeting for tomorrow afternoon.
+Review criteria: Two sentences; polite and formal; preserves cancelled train, inability to attend today, and request for tomorrow afternoon.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 11/12
+Instruction: Rewrite this as one concise sentence of at most 20 words. Preserve the deadline and submission method.
+Input: We are writing to let you know that the deadline for sending us your project is Friday at 5 pm, and you need to send it through the online portal.
+Model: lora_dpo
+Response: We are writing to inform you that the deadline for submitting your project is Friday at 5 pm, and you need to send it through the online portal.
+Review criteria: One sentence, at most 20 whitespace-separated words; preserves Friday at 5 pm and submission through the online portal.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+Example 12/12
+Instruction: Rewrite this in plain English for a ten-year-old, using one sentence and preserving the meaning.
+Input: The outdoor session was postponed because heavy precipitation rendered the path unsafe.
+Model: lora_dpo
+Response: The outdoor session was postponed due to heavy rain, making the path unsafe.
+Review criteria: One sentence; simple wording; preserves postponement because heavy rain made the path unsafe.
+Manual score: assign 0, 1, or 2 after reviewing.
+
+lora_dpo: 0/6 short-answer checks passed
+
+Scoring 30 held-out answers per model with BERTScore
+BERTScore scoring time (including scorer setup): 13.44s
+
+Results
+name | trainable_params | train_time | eval_time | eval_loss | bertscore_f1
+Pretrained | N/A | N/A | 7.86s | 1.3779 | 0.8598
+Baseline SFT | 1484916736 | 696.31s | 3.84s | 1.7796 | 0.8768
+LoRA-8 SFT | 1048576 | 143.05s | 3.55s | 1.1584 | 0.8848
+LoRA-8 SFT + DPO | 1048576 | 14.57s | 3.58s | 1.3008 | 0.8710
+
+Saved the 12-prompt evaluation responses to outputs/final/small_evaluation.json
+Saved the held-out BERTScore evaluation to outputs/final/bertscore_evaluation.json
+Job finished at: Thu Dec  3 05:48:38 PM CET 2026
